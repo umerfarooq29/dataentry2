@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Data Entry Sheet</title>
+
+<style>
+    /* Mobile Responsive */
+@media(max-width:768px){
+
+.container{
+    padding:10px;
+}
+
+table, thead, tbody, th, td, tr{
+    display:block;
+}
+
+tr{
+    margin-bottom:15px;
+    border:1px solid #ddd;
+    padding:10px;
+    border-radius:8px;
+}
+
+th{
+    display:none;
+}
+
+td{
+    text-align:left;
+    position:relative;
+    padding-left:50%;
+}
+
+td:before{
+    position:absolute;
+    left:10px;
+    top:8px;
+    width:45%;
+    font-weight:bold;
+}
+
+td:nth-of-type(1):before{content:"Name";}
+td:nth-of-type(2):before{content:"Number";}
+td:nth-of-type(3):before{content:"Age";}
+td:nth-of-type(4):before{content:"Amount";}
+
+input{
+    width:100%;
+}
+
+button{
+    width:100%;
+    margin-top:8px;
+}
+}
+
+body{
+    font-family: Arial;
+    background:#f0f2f5;
+    padding:30px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th, td{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center;
+}
+
+input{
+    width:95%;
+    padding:6px;
+    border:1px solid #aaa;
+    border-radius:4px;
+}
+
+button{
+    margin-top:15px;
+    padding:10px 18px;
+    border:none;
+    background:#007bff;
+    color:#fff;
+    border-radius:5px;
+    cursor:pointer;
+    margin-right:5px;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+.result{
+    margin-top:15px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+@media print{
+    button{display:none;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Smart Data Entry Sheet</h2>
+
+<table id="dataTable">
+<tr>
+<th>Name</th>
+<th>Number</th>
+<th>Age</th>
+<th>Amount</th>
+</tr>
+</table>
+
+<button onclick="addRow()">Add Row</button>
+<button onclick="calculate()">Calculate</button>
+<button onclick="resetData()">Reset</button>
+<button onclick="window.print()">Print / Save</button>
+
+<div class="result" id="output"></div>
+</div>
+
+<script>
+
+let table = document.getElementById("dataTable");
+
+// Load saved data
+window.onload = function(){
+    let saved = JSON.parse(localStorage.getItem("sheetData"));
+    if(saved){
+        saved.forEach(row=>{
+            addRow(row);
+        });
+    }else{
+        addRow();
+    }
+}
+
+// Add Row
+function addRow(data = {}){
+    let row = table.insertRow();
+
+    row.innerHTML = `
+    <td><input type="text" value="${data.name || ""}" oninput="saveData()"></td>
+    <td><input type="number" value="${data.number || ""}" oninput="saveData()"></td>
+    <td><input type="number" value="${data.age || ""}" oninput="saveData()"></td>
+    <td><input type="number" class="amount" value="${data.amount || ""}" oninput="saveData()"></td>
+    `;
+}
+
+// Save Data
+function saveData(){
+    let rows = [];
+    let trs = table.querySelectorAll("tr");
+
+    trs.forEach((tr,index)=>{
+        if(index>0){
+            let inputs = tr.querySelectorAll("input");
+            rows.push({
+                name:inputs[0].value,
+                number:inputs[1].value,
+                age:inputs[2].value,
+                amount:inputs[3].value
+            });
+        }
+    });
+
+    localStorage.setItem("sheetData", JSON.stringify(rows));
+}
+
+// Calculate
+function calculate(){
+    let amounts = document.querySelectorAll(".amount");
+    let total = 0, count = 0;
+
+    amounts.forEach(a=>{
+        if(a.value!=""){
+            total += Number(a.value);
+            count++;
+        }
+    });
+
+    let avg = count===0?0:(total/count).toFixed(2);
+
+    document.getElementById("output").innerText =
+    "Total: "+total+" | Average: "+avg;
+}
+
+// Reset
+function resetData(){
+    if(confirm("Are you sure to clear all data?")){
+        localStorage.removeItem("sheetData");
+        table.innerHTML = `
+        <tr>
+        <th>Name</th>
+        <th>Number</th>
+        <th>Age</th>
+        <th>Amount</th>
+        </tr>`;
+        addRow();
+        document.getElementById("output").innerText="";
+    }
+}
+
+</script>
+
+</body>
+</html>
